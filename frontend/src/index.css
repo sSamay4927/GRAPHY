@@ -1,0 +1,318 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles - Apple-inspired design system */
+:root {
+  --color-bg: #f8f8f8;
+  --color-bg-elevated: #ffffff;
+  --color-text: #1d1d1f;
+  --color-text-secondary: #6e6e73;
+  --color-text-tertiary: #86868b;
+  --color-border: #d2d2d7;
+  --color-border-subtle: #e8e8ed;
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+/* Typography - Calm, readable hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--color-text);
+}
+
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+h2 { font-size: 1.5rem; font-weight: 600; }
+h3 { font-size: 1.125rem; font-weight: 600; }
+h4 { font-size: 1rem; font-weight: 600; }
+
+/* Custom scrollbar - Subtle and minimal */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 100px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Graph visualization styles - Refined, muted palette */
+.graph-node {
+  cursor: grab;
+  transition: transform 100ms ease, filter 100ms ease;
+  will-change: transform;
+}
+
+.graph-node:active {
+  cursor: grabbing;
+}
+
+.graph-node:hover {
+  filter: brightness(1.02);
+}
+
+.graph-edge {
+  transition: stroke 150ms ease, stroke-width 100ms ease;
+  will-change: stroke, stroke-width;
+}
+
+/* State colors - Muted, professional tones (Apple-inspired) */
+.state-unvisited { fill: #e8e8ed; }
+.state-visiting { fill: #0071e3; }
+.state-visited { fill: #34c759; }
+.state-discovered { fill: #ff9f0a; }
+.state-current { fill: #af52de; }
+.state-finalized { fill: #30d158; }
+
+/* Edge states - Subtle, consistent appearance */
+.edge-default { stroke: #d2d2d7; stroke-width: 1.5; }
+.edge-active { stroke: #0071e3; stroke-width: 2.5; }
+.edge-visited { stroke: #34c759; stroke-width: 2; }
+.edge-mst { stroke: #af52de; stroke-width: 2.5; }
+
+/* Graph canvas container - Optimized for smooth rendering */
+.graph-canvas-container {
+  contain: layout paint;
+  will-change: contents;
+  touch-action: none;
+}
+
+/* Animation utilities - Subtle, non-distracting */
+@keyframes nodeExpand {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes subtlePulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.15; transform: scale(1.15); }
+}
+
+.animate-node-expand {
+  animation: nodeExpand 0.3s ease-out;
+}
+
+.animate-subtle-pulse {
+  animation: subtlePulse 1.5s ease-in-out infinite;
+}
+
+/* Agent panel styles */
+.agent-log-entry {
+  border-left: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.agent-log-entry.type-RULE {
+  border-left-color: #3b82f6;
+}
+
+.agent-log-entry.type-DECISION {
+  border-left-color: #22c55e;
+}
+
+.agent-log-entry.type-WARNING {
+  border-left-color: #f59e0b;
+}
+
+.agent-log-entry.type-ERROR {
+  border-left-color: #ef4444;
+}
+
+/* Button styles - Clean, professional appearance */
+.btn {
+  @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
+  @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+  letter-spacing: -0.01em;
+  font-size: 13px;
+}
+
+.btn-primary {
+  @apply bg-neutral-900 text-white;
+  @apply hover:bg-neutral-800 active:bg-neutral-950;
+  @apply focus:ring-neutral-900;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.btn-secondary {
+  @apply bg-neutral-100 text-neutral-700;
+  @apply hover:bg-neutral-200 active:bg-neutral-300;
+  @apply focus:ring-neutral-400;
+}
+
+.btn-ghost {
+  @apply bg-transparent text-neutral-600;
+  @apply hover:bg-neutral-100/80 active:bg-neutral-200/80;
+  @apply focus:ring-neutral-400;
+}
+
+/* Card styles - Elevated, clean surfaces */
+.card {
+  @apply bg-white rounded-xl p-4;
+  @apply border border-neutral-200/60;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  transition: box-shadow var(--transition-base);
+}
+
+.card:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 16px rgba(0, 0, 0, 0.04);
+}
+
+/* Input styles - Clean, focused appearance */
+.input {
+  @apply w-full px-3 py-2 rounded-lg;
+  @apply bg-neutral-50/50 border border-neutral-200;
+  @apply focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-400;
+  @apply transition-all duration-200;
+  @apply placeholder:text-neutral-400;
+  font-size: 13px;
+}
+
+.input:hover:not(:focus) {
+  @apply border-neutral-300;
+}
+
+/* Select styles - Refined dropdown */
+.select {
+  @apply w-full px-3 py-2 rounded-lg appearance-none;
+  @apply bg-neutral-50/50 border border-neutral-200;
+  @apply focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-400;
+  @apply cursor-pointer transition-all duration-200;
+  font-size: 13px;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236e6e73' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25em 1.25em;
+  padding-right: 2.5rem;
+}
+
+.select:hover:not(:focus) {
+  @apply border-neutral-300;
+}
+
+/* Tooltip - Clean, readable */
+.tooltip {
+  @apply absolute z-50 px-3 py-1.5 text-xs;
+  @apply bg-neutral-800 text-white rounded-lg;
+  @apply pointer-events-none opacity-0 transition-opacity duration-150;
+  font-weight: 500;
+  letter-spacing: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.tooltip-trigger:hover .tooltip {
+  @apply opacity-100;
+}
+
+/* Selection */
+::selection {
+  background: rgba(0, 122, 255, 0.2);
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  outline: 2px solid rgba(0, 122, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Dark mode overrides */
+.dark {
+  --color-bg: #18181b;
+  --color-bg-elevated: #232329;
+  --color-text: #f4f4f5;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #52525b;
+  --color-border: #27272a;
+  --color-border-subtle: #232329;
+}
+
+.dark body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.dark .card {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border);
+}
+
+.dark .bg-white, .dark .bg-neutral-50, .dark .bg-neutral-100, .dark .bg-[#f5f5f7] {
+  background-color: #232329 !important;
+}
+
+.dark .text-neutral-900, .dark .text-neutral-800 {
+  color: #f4f4f5 !important;
+}
+
+.dark .border-neutral-200, .dark .border-neutral-100 {
+  border-color: #27272a !important;
+}
+
+.dark .bg-neutral-900 {
+  background-color: #18181b !important;
+}
+
+.dark .bg-neutral-800 {
+  background-color: #232329 !important;
+}
+
+.dark .text-neutral-400 {
+  color: #a1a1aa !important;
+}
+
+.dark .text-neutral-500 {
+  color: #a1a1aa !important;
+}
+
+.dark .text-neutral-600 {
+  color: #d4d4d8 !important;
+}
+
+.dark .text-neutral-700 {
+  color: #e4e4e7 !important;
+}

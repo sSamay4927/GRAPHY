@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="nodeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Edges -->
+  <line x1="25" y1="30" x2="75" y2="30" stroke="#d4d4d4" stroke-width="2"/>
+  <line x1="25" y1="30" x2="50" y2="70" stroke="#d4d4d4" stroke-width="2"/>
+  <line x1="75" y1="30" x2="50" y2="70" stroke="#d4d4d4" stroke-width="2"/>
+  <!-- Nodes -->
+  <circle cx="25" cy="30" r="12" fill="url(#nodeGradient)"/>
+  <circle cx="75" cy="30" r="12" fill="url(#nodeGradient)"/>
+  <circle cx="50" cy="70" r="12" fill="url(#nodeGradient)"/>
+</svg>

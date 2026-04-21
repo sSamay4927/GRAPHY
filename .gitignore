@@ -1,0 +1,9 @@
+node_modules/
+.env
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+dist/
+build/
+.vscode/
