@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// Comprehensive algorithm data for all graph algorithms
 const algorithmData = {
-  // Traversal Algorithms
   bfs: {
     name: 'Breadth-First Search (BFS)',
     category: 'Traversal',
-    icon: '🔍',
-    description: 'Explores all neighbors at the current depth before moving to nodes at the next depth level. Uses a queue data structure.',
+    description:
+      'Explores all neighbors at the current depth before moving to nodes at the next depth level. Uses a queue data structure.',
     complexity: 'O(V + E)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -16,7 +14,7 @@ const algorithmData = {
       'Level-order traversal of trees',
       'Finding all nodes within one connected component',
       'Web crawling and social network analysis',
-      'GPS navigation systems'
+      'GPS navigation systems',
     ],
     steps: [
       'Start from the source node and mark it as visited',
@@ -24,7 +22,7 @@ const algorithmData = {
       'While queue is not empty: dequeue a node',
       'Visit all unvisited neighbors of the dequeued node',
       'Mark each neighbor as visited and enqueue them',
-      'Repeat until queue is empty'
+      'Repeat until queue is empty',
     ],
     pseudoCode: `BFS(graph, start):
   queue ← [start]
@@ -37,13 +35,13 @@ const algorithmData = {
     for each neighbor of node:
       if neighbor not in visited:
         visited.add(neighbor)
-        queue.enqueue(neighbor)`
+        queue.enqueue(neighbor)`,
   },
   dfs: {
     name: 'Depth-First Search (DFS)',
     category: 'Traversal',
-    icon: '🔎',
-    description: 'Explores as far as possible along each branch before backtracking. Uses a stack (or recursion).',
+    description:
+      'Explores as far as possible along each branch before backtracking. Uses a stack (or recursion).',
     complexity: 'O(V + E)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -51,7 +49,7 @@ const algorithmData = {
       'Topological sorting',
       'Finding strongly connected components',
       'Maze solving and pathfinding',
-      'Generating mazes'
+      'Generating mazes',
     ],
     steps: [
       'Start from the source node and mark it as visited',
@@ -59,7 +57,7 @@ const algorithmData = {
       'Pop a node from the stack',
       'Explore an unvisited neighbor recursively',
       'Backtrack when no unvisited neighbors remain',
-      'Continue until all reachable nodes are visited'
+      'Continue until all reachable nodes are visited',
     ],
     pseudoCode: `DFS(graph, start):
   stack ← [start]
@@ -73,15 +71,13 @@ const algorithmData = {
       
       for each neighbor of node:
         if neighbor not in visited:
-          stack.push(neighbor)`
+          stack.push(neighbor)`,
   },
-
-  // Shortest Path Algorithms
   dijkstra: {
     name: "Dijkstra's Algorithm",
     category: 'Shortest Path',
-    icon: '🛤️',
-    description: 'Finds the shortest path from a source to all other vertices in a weighted graph with non-negative edges.',
+    description:
+      'Finds the shortest path from a source to all other vertices in a weighted graph with non-negative edges.',
     complexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -89,7 +85,7 @@ const algorithmData = {
       'Network routing protocols (OSPF)',
       'Finding shortest paths in weighted graphs',
       'Resource allocation problems',
-      'Airline flight scheduling'
+      'Airline flight scheduling',
     ],
     steps: [
       'Initialize distances: source = 0, all others = ∞',
@@ -97,7 +93,7 @@ const algorithmData = {
       'Extract vertex with minimum distance',
       'For each neighbor, calculate new distance through current vertex',
       'If new distance is smaller, update and add to queue',
-      'Repeat until all vertices are processed'
+      'Repeat until all vertices are processed',
     ],
     pseudoCode: `Dijkstra(graph, source):
   dist[source] ← 0
@@ -114,13 +110,13 @@ const algorithmData = {
         dist[v] ← dist[u] + weight(u,v)
         add (dist[v], v) to priority_queue
   
-  return dist`
+  return dist`,
   },
   bellmanFord: {
     name: 'Bellman-Ford Algorithm',
     category: 'Shortest Path',
-    icon: '⚖️',
-    description: 'Finds shortest paths from source to all vertices, handles negative edge weights and detects negative cycles.',
+    description:
+      'Finds shortest paths from source to all vertices, handles negative edge weights and detects negative cycles.',
     complexity: 'O(V × E)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -128,7 +124,7 @@ const algorithmData = {
       'Detecting negative cycles',
       'Currency arbitrage detection',
       'Routing protocols (RIP)',
-      'Network flow problems'
+      'Network flow problems',
     ],
     steps: [
       'Initialize distances: source = 0, all others = ∞',
@@ -136,7 +132,7 @@ const algorithmData = {
       'For each edge, if shorter path found, update distance',
       'After V-1 iterations, check for negative cycles',
       'If any edge can still be relaxed, negative cycle exists',
-      'Return distances or report negative cycle'
+      'Return distances or report negative cycle',
     ],
     pseudoCode: `BellmanFord(graph, source):
   dist[source] ← 0
@@ -153,13 +149,13 @@ const algorithmData = {
     if dist[u] + w < dist[v]:
       return "Negative cycle detected"
   
-  return dist`
+  return dist`,
   },
   floydWarshall: {
     name: 'Floyd-Warshall Algorithm',
     category: 'Shortest Path',
-    icon: '🔄',
-    description: 'Finds shortest paths between all pairs of vertices. Works with negative weights (no negative cycles).',
+    description:
+      'Finds shortest paths between all pairs of vertices. Works with negative weights (no negative cycles).',
     complexity: 'O(V³)',
     spaceComplexity: 'O(V²)',
     useCases: [
@@ -167,7 +163,7 @@ const algorithmData = {
       'Computing transitive closure',
       'Detecting negative cycles',
       'Finding graph diameter',
-      'Network analysis and connectivity'
+      'Network analysis and connectivity',
     ],
     steps: [
       'Initialize distance matrix with edge weights',
@@ -175,7 +171,7 @@ const algorithmData = {
       'For each intermediate vertex k',
       'For each pair (i, j), check if path through k is shorter',
       'Update distance[i][j] if improvement found',
-      'Final matrix contains all shortest paths'
+      'Final matrix contains all shortest paths',
     ],
     pseudoCode: `FloydWarshall(graph):
   dist ← adjacency matrix of graph
@@ -186,15 +182,13 @@ const algorithmData = {
         if dist[i][k] + dist[k][j] < dist[i][j]:
           dist[i][j] ← dist[i][k] + dist[k][j]
   
-  return dist`
+  return dist`,
   },
-
-  // Minimum Spanning Tree
   prim: {
     name: "Prim's Algorithm",
     category: 'Minimum Spanning Tree',
-    icon: '🌲',
-    description: 'Builds MST by starting from a vertex and repeatedly adding the cheapest edge that connects to an unvisited vertex.',
+    description:
+      'Builds MST by starting from a vertex and repeatedly adding the cheapest edge that connects to an unvisited vertex.',
     complexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -202,7 +196,7 @@ const algorithmData = {
       'Clustering analysis',
       'Approximation algorithms for NP-hard problems',
       'Image segmentation',
-      'Handwriting recognition'
+      'Handwriting recognition',
     ],
     steps: [
       'Start with any vertex as the initial tree',
@@ -210,7 +204,7 @@ const algorithmData = {
       'Extract minimum weight edge from queue',
       'If it connects to unvisited vertex, add edge to MST',
       'Mark new vertex as visited, add its edges to queue',
-      'Repeat until all vertices are in MST'
+      'Repeat until all vertices are in MST',
     ],
     pseudoCode: `Prim(graph, start):
   mst ← []
@@ -224,13 +218,13 @@ const algorithmData = {
       mst.add((u, v, w))
       add all edges from v to edges
   
-  return mst`
+  return mst`,
   },
   kruskal: {
     name: "Kruskal's Algorithm",
     category: 'Minimum Spanning Tree',
-    icon: '🌳',
-    description: 'Builds MST by sorting all edges and adding them one by one if they don\'t form a cycle (using Union-Find).',
+    description:
+      "Builds MST by sorting all edges and adding them one by one if they don't form a cycle (using Union-Find).",
     complexity: 'O(E log E)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -238,7 +232,7 @@ const algorithmData = {
       'Network design and optimization',
       'Clustering and segmentation',
       'Circuit design',
-      'Transportation network planning'
+      'Transportation network planning',
     ],
     steps: [
       'Sort all edges by weight in ascending order',
@@ -246,7 +240,7 @@ const algorithmData = {
       'For each edge in sorted order:',
       'Check if adding edge would create a cycle',
       'If no cycle, add edge to MST and union sets',
-      'Stop when MST has V-1 edges'
+      'Stop when MST has V-1 edges',
     ],
     pseudoCode: `Kruskal(graph):
   mst ← []
@@ -261,15 +255,13 @@ const algorithmData = {
     if |mst| = |V| - 1:
       break
   
-  return mst`
+  return mst`,
   },
-
-  // Graph Analysis
   connectedComponents: {
     name: 'Connected Components',
     category: 'Graph Analysis',
-    icon: '🔗',
-    description: 'Identifies all groups of nodes that are connected to each other. Each component is a maximal set of connected vertices.',
+    description:
+      'Identifies all groups of nodes that are connected to each other. Each component is a maximal set of connected vertices.',
     complexity: 'O(V + E)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -277,7 +269,7 @@ const algorithmData = {
       'Image segmentation',
       'Finding clusters in data',
       'Network reliability analysis',
-      'Identifying isolated systems'
+      'Identifying isolated systems',
     ],
     steps: [
       'Initialize all nodes as unvisited',
@@ -285,7 +277,7 @@ const algorithmData = {
       'For each unvisited node, start a new component',
       'Use BFS or DFS to find all connected nodes',
       'Mark them as part of the current component',
-      'Repeat until all nodes are visited'
+      'Repeat until all nodes are visited',
     ],
     pseudoCode: `ConnectedComponents(graph):
   visited ← {}
@@ -297,13 +289,13 @@ const algorithmData = {
       DFS(v, visited, component)
       components.add(component)
   
-  return components`
+  return components`,
   },
   topologicalSort: {
     name: 'Topological Sort',
     category: 'Graph Analysis',
-    icon: '📊',
-    description: 'Linear ordering of vertices in a DAG such that for every edge (u,v), u comes before v.',
+    description:
+      'Linear ordering of vertices in a DAG such that for every edge (u,v), u comes before v.',
     complexity: 'O(V + E)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -311,15 +303,15 @@ const algorithmData = {
       'Build systems (Makefile, npm)',
       'Course prerequisite planning',
       'Spreadsheet cell evaluation',
-      'Package dependency resolution'
+      'Package dependency resolution',
     ],
     steps: [
       'Calculate in-degree for all vertices',
       'Add all vertices with in-degree 0 to queue',
       'Dequeue a vertex and add to result',
       'Decrease in-degree of all neighbors',
-      'If any neighbor\'s in-degree becomes 0, enqueue it',
-      'If result size ≠ V, graph has a cycle'
+      "If any neighbor's in-degree becomes 0, enqueue it",
+      'If result size ≠ V, graph has a cycle',
     ],
     pseudoCode: `TopologicalSort(graph):
   in_degree ← calculate in-degrees
@@ -337,13 +329,13 @@ const algorithmData = {
   
   if |result| ≠ |V|:
     return "Cycle detected"
-  return result`
+  return result`,
   },
   cycleDetection: {
     name: 'Cycle Detection',
     category: 'Graph Analysis',
-    icon: '🔁',
-    description: 'Determines whether a graph contains a cycle. Uses DFS with coloring (white/gray/black).',
+    description:
+      'Determines whether a graph contains a cycle. Uses DFS with coloring (white/gray/black).',
     complexity: 'O(V + E)',
     spaceComplexity: 'O(V)',
     useCases: [
@@ -351,7 +343,7 @@ const algorithmData = {
       'Dependency validation',
       'Circuit analysis',
       'Detecting infinite loops',
-      'Database transaction cycles'
+      'Database transaction cycles',
     ],
     steps: [
       'Color all vertices WHITE (unvisited)',
@@ -359,7 +351,7 @@ const algorithmData = {
       'Mark current vertex GRAY (in progress)',
       'If neighbor is GRAY, back edge found (cycle!)',
       'Recursively visit WHITE neighbors',
-      'Mark vertex BLACK when done (finished)'
+      'Mark vertex BLACK when done (finished)',
     ],
     pseudoCode: `HasCycle(graph):
   color ← {v: WHITE for all v}
@@ -378,11 +370,10 @@ DFS_Visit(u, color):
     if color[v] = WHITE and DFS_Visit(v):
       return true
   color[u] ← BLACK
-  return false`
+  return false`,
   },
 };
 
-// Group algorithms by category
 const categories = {
   'Traversal': ['bfs', 'dfs'],
   'Shortest Path': ['dijkstra', 'bellmanFord', 'floydWarshall'],
@@ -391,154 +382,202 @@ const categories = {
 };
 
 /**
- * Algorithm Reference Panel - Shows all graph algorithms with details
+ * Algorithm Reference — Clean editorial documentation panel
  */
 function AlgorithmReference() {
   const [selectedAlgorithm, setSelectedAlgorithm] = useState('bfs');
   const [expandedCategory, setExpandedCategory] = useState('Traversal');
+  const [copied, setCopied] = useState(false);
 
   const algoInfo = algorithmData[selectedAlgorithm];
 
-  return (
-    <div className="card h-full min-h-[520px]">
-      <h3 className="text-sm font-semibold text-neutral-800 mb-2 tracking-tight flex items-center gap-2">
-        <span className="text-lg">📚</span>
-        Algorithm Reference
-      </h3>
+  const handleCopy = () => {
+    if (!navigator?.clipboard) return;
+    navigator.clipboard.writeText(algoInfo.pseudoCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
 
-      <div className="grid grid-cols-12 gap-2 h-[calc(100%-2rem)]">
-        {/* Left side - Algorithm categories and selection */}
-        <div className="col-span-3 space-y-1 overflow-y-auto pr-2 border-r border-neutral-100">
-          {Object.entries(categories).map(([category, algos]) => (
-            <div key={category}>
-              <button
-                onClick={() => setExpandedCategory(expandedCategory === category ? '' : category)}
-                className="w-full flex items-center justify-between p-2 bg-neutral-50 hover:bg-neutral-100 rounded-lg transition-colors"
-              >
-                <span className="text-sm font-semibold text-neutral-700">{category}</span>
-                <svg 
-                  className={`w-4 h-4 text-neutral-400 transition-transform ${expandedCategory === category ? 'rotate-180' : ''}`}
-                  fill="none" viewBox="0 0 24 24" stroke="currentColor"
+  return (
+    <section className="card overflow-hidden">
+      <div className="panel-header">
+        <div className="flex items-center gap-2">
+          <svg
+            className="w-4 h-4 text-neutral-500"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.75}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+            />
+          </svg>
+          <h3 className="text-sm font-semibold text-neutral-900">Algorithm Reference</h3>
+        </div>
+        <span className="text-xs text-neutral-400">
+          {Object.keys(algorithmData).length} graph algorithms documented
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200/80">
+        {/* Left Navigation */}
+        <div className="lg:col-span-3 p-3 space-y-1.5">
+          {Object.entries(categories).map(([category, algos]) => {
+            const isOpen = expandedCategory === category;
+            return (
+              <div key={category}>
+                <button
+                  type="button"
+                  onClick={() => setExpandedCategory(isOpen ? '' : category)}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium uppercase tracking-wider text-neutral-500 hover:text-neutral-800 rounded-md hover:bg-neutral-50 transition-colors"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              
-              <AnimatePresence>
-                {expandedCategory === category && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden"
+                  <span>{category}</span>
+                  <svg
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
                   >
-                    <div className="py-1 space-y-1">
-                      {algos.map((algoKey) => (
-                        <motion.button
-                          key={algoKey}
-                          whileHover={{ scale: 1.01 }}
-                          whileTap={{ scale: 0.99 }}
-                          onClick={() => setSelectedAlgorithm(algoKey)}
-                          className={`w-full text-left p-2 pl-4 rounded-lg transition-all duration-200 ${
-                            selectedAlgorithm === algoKey
-                              ? 'bg-neutral-900 text-white'
-                              : 'bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-100'
-                          }`}
-                        >
-                          <div className="font-medium text-sm">{algorithmData[algoKey].name}</div>
-                          <div className={`text-xs mt-0.5 ${selectedAlgorithm === algoKey ? 'text-neutral-300' : 'text-neutral-500'}`}>
-                            Time: {algorithmData[algoKey].complexity}
-                          </div>
-                        </motion.button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-1 pb-1.5 space-y-0.5">
+                        {algos.map((algoKey) => {
+                          const isSelected = selectedAlgorithm === algoKey;
+                          return (
+                            <button
+                              key={algoKey}
+                              type="button"
+                              onClick={() => setSelectedAlgorithm(algoKey)}
+                              className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                                isSelected
+                                  ? 'bg-neutral-900 text-white font-medium'
+                                  : 'text-neutral-700 hover:bg-neutral-100'
+                              }`}
+                            >
+                              <span className="truncate">{algorithmData[algoKey].name}</span>
+                              <span
+                                className={`text-[11px] font-mono shrink-0 ${
+                                  isSelected ? 'text-neutral-300' : 'text-neutral-400'
+                                }`}
+                              >
+                                {algorithmData[algoKey].complexity}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Right side - Algorithm details (expanded) */}
-        <div className="col-span-9">
+        {/* Right Documentation Spec */}
+        <div className="lg:col-span-9 p-5">
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedAlgorithm}
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="space-y-5"
             >
-              {/* Algorithm Title and Complexity */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">{algoInfo.icon}</span>
-                  <h4 className="text-base font-semibold text-neutral-800">{algoInfo.name}</h4>
-                </div>
-                <div className="flex gap-1.5">
-                  <div className="px-2.5 py-1 bg-blue-50 rounded-lg">
-                    <span className="text-xs text-blue-600 font-medium">Time: </span>
-                    <span className="text-xs text-blue-800 font-mono">{algoInfo.complexity}</span>
+              {/* Title + Complexity Header */}
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-100">
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 mb-1">
+                    {algoInfo.category}
                   </div>
-                  <div className="px-2.5 py-1 bg-purple-50 rounded-lg">
-                    <span className="text-xs text-purple-600 font-medium">Space: </span>
-                    <span className="text-xs text-purple-800 font-mono">{algoInfo.spaceComplexity}</span>
+                  <h4 className="text-lg font-semibold text-neutral-900">{algoInfo.name}</h4>
+                  <p className="text-sm text-neutral-600 mt-1 max-w-2xl leading-relaxed">
+                    {algoInfo.description}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="px-3 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200/80">
+                    <div className="text-[10px] uppercase tracking-wider text-neutral-400">Time</div>
+                    <div className="text-xs font-mono font-medium text-[#0071e3] mt-0.5">
+                      {algoInfo.complexity}
+                    </div>
+                  </div>
+                  <div className="px-3 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200/80">
+                    <div className="text-[10px] uppercase tracking-wider text-neutral-400">Space</div>
+                    <div className="text-xs font-mono font-medium text-neutral-800 mt-0.5">
+                      {algoInfo.spaceComplexity}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Description */}
-              <div className="p-2.5 bg-emerald-50 rounded-lg">
-                <p className="text-sm text-emerald-800 leading-relaxed">{algoInfo.description}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {/* Left column - How it works + Use Cases */}
-                <div className="space-y-2">
-                  {/* How it works */}
-                  <div className="bg-neutral-50 rounded-lg p-2.5">
-                    <h5 className="text-sm font-semibold text-neutral-700 mb-1.5 flex items-center gap-1.5">
-                      <span>⚙️</span> How it Works
+              {/* Body Grid: Procedure + Use Cases vs Pseudocode */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-5">
+                  <div>
+                    <h5 className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-2.5">
+                      Execution Steps
                     </h5>
-                    <ol className="text-xs text-neutral-600 space-y-1.5">
+                    <ol className="space-y-2 text-[13px] text-neutral-700">
                       {algoInfo.steps?.map((step, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="bg-neutral-200 text-neutral-600 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-semibold">
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="w-5 h-5 rounded-md bg-neutral-100 border border-neutral-200/80 text-neutral-600 flex items-center justify-center shrink-0 text-[11px] font-mono tabular-nums">
                             {idx + 1}
                           </span>
-                          <span className="pt-0.5 leading-snug">{step}</span>
+                          <span className="leading-snug pt-0.5">{step}</span>
                         </li>
                       ))}
                     </ol>
                   </div>
 
-                  {/* Use Cases */}
-                  <div className="bg-amber-50 rounded-lg p-2.5">
-                    <h5 className="text-sm font-semibold text-amber-700 mb-1.5 flex items-center gap-1.5">
-                      <span>💡</span> Use Cases
+                  <div>
+                    <h5 className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-2">
+                      Common Applications
                     </h5>
-                    <ul className="text-xs text-amber-800 space-y-1">
+                    <ul className="space-y-1.5 text-[13px] text-neutral-600">
                       {algoInfo.useCases?.map((useCase, idx) => (
-                        <li key={idx} className="flex items-start gap-1.5">
-                          <span className="text-amber-500 mt-0.5">•</span>
-                          {useCase}
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 mt-2 shrink-0" />
+                          <span>{useCase}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
 
-                {/* Right column - Pseudo code */}
-                <div className="bg-neutral-900 rounded-lg p-2.5 overflow-hidden h-full">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-medium text-neutral-400 uppercase tracking-wide flex items-center gap-1">
-                      <span>📝</span> Pseudo Code
-                    </span>
+                {/* Pseudocode Block */}
+                <div className="flex flex-col">
+                  <div className="flex items-center justify-between mb-2">
+                    <h5 className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+                      Pseudocode
+                    </h5>
+                    <button
+                      type="button"
+                      onClick={handleCopy}
+                      className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 transition-colors"
+                    >
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
                   </div>
-                  <pre className="text-xs text-neutral-300 font-mono leading-relaxed overflow-x-auto whitespace-pre max-h-[320px] overflow-y-auto">
-{algoInfo.pseudoCode}
+                  <pre className="flex-1 text-xs font-mono bg-[#18181b] text-neutral-200 rounded-lg p-4 overflow-x-auto leading-relaxed border border-neutral-800">
+                    {algoInfo.pseudoCode}
                   </pre>
                 </div>
               </div>
@@ -546,7 +585,7 @@ function AlgorithmReference() {
           </AnimatePresence>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
