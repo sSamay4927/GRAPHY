@@ -67,87 +67,96 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7]">
+    <div className="min-h-screen bg-[#f5f5f7] flex flex-col">
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onLogoClick={() => setShowLanding(true)}
       />
 
-      <main className="px-1 py-3">
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-4">
         <AnimatePresence mode="wait">
           {activeTab === 'visualize' ? (
             <motion.div
               key="visualize"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="grid grid-cols-12 gap-2 items-stretch"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-4"
             >
-              <div className="col-span-3 h-full flex flex-col">
-                <GraphBuilder
-                  graph={graph}
-                  onGraphChange={setGraph}
-                  analysis={analysis}
-                  nodeNotation={nodeNotation}
-                  onNotationChange={changeNodeNotation}
-                />
-              </div>
+              {/* Primary 3-Pane Workbench */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                {/* Left Inspector: Graph & Tree Builder + Properties */}
+                <aside className="lg:col-span-3">
+                  <GraphBuilder
+                    graph={graph}
+                    onGraphChange={setGraph}
+                    analysis={analysis}
+                    nodeNotation={nodeNotation}
+                    onNotationChange={changeNodeNotation}
+                  />
+                </aside>
 
-              <div className="col-span-9 grid grid-cols-9 gap-2">
-                <div className="col-span-6 space-y-2">
-                  <div className="card min-h-[505px] relative">
-                    <GraphCanvas
-                      graph={graph}
-                      nodeStates={nodeStates}
-                      edgeStates={edgeStates}
+                {/* Center Stage + Right Execution Rail */}
+                <div className="lg:col-span-9 grid grid-cols-1 xl:grid-cols-9 gap-3 items-start">
+                  {/* Center: Canvas + Transport Controls */}
+                  <div className="xl:col-span-6 space-y-3">
+                    <div className="card overflow-hidden">
+                      <div className="h-[460px] sm:h-[500px] bg-white">
+                        <GraphCanvas
+                          graph={graph}
+                          nodeStates={nodeStates}
+                          edgeStates={edgeStates}
+                          currentStep={currentStep}
+                          onNodeClick={updateNode}
+                        />
+                      </div>
+                    </div>
+
+                    <ControlPanel
                       currentStep={currentStep}
-                      onNodeClick={updateNode}
+                      totalSteps={totalSteps}
+                      isPlaying={isPlaying}
+                      playbackSpeed={playbackSpeed}
+                      onPlay={play}
+                      onPause={pause}
+                      onReset={reset}
+                      onStepForward={stepForward}
+                      onStepBackward={stepBackward}
+                      onStepChange={setStep}
+                      onSpeedChange={setPlaybackSpeed}
+                      algorithmResult={algorithmResult}
+                      selectedAlgorithm={selectedAlgorithm}
+                      onAlgorithmSelect={setSelectedAlgorithm}
                     />
                   </div>
 
-                  <ControlPanel
-                    currentStep={currentStep}
-                    totalSteps={totalSteps}
-                    isPlaying={isPlaying}
-                    playbackSpeed={playbackSpeed}
-                    onPlay={play}
-                    onPause={pause}
-                    onReset={reset}
-                    onStepForward={stepForward}
-                    onStepBackward={stepBackward}
-                    onStepChange={setStep}
-                    onSpeedChange={setPlaybackSpeed}
-                    algorithmResult={algorithmResult}
-                    selectedAlgorithm={selectedAlgorithm}
-                    onAlgorithmSelect={setSelectedAlgorithm}
-                  />
-                </div>
-
-                <div className="col-span-3">
-                  <AgentPanel
-                    graph={graph}
-                    isRunning={isRunningAlgorithm}
-                    onRunAlgorithm={handleRunAlgorithm}
-                    selectedAlgorithm={selectedAlgorithm}
-                    onAlgorithmSelect={setSelectedAlgorithm}
-                  />
-                </div>
-
-                <div className="col-span-9">
-                  <AlgorithmReference />
+                  {/* Right Rail: Algorithm Execution & Graph Inventory */}
+                  <aside className="xl:col-span-3">
+                    <AgentPanel
+                      graph={graph}
+                      isRunning={isRunningAlgorithm}
+                      onRunAlgorithm={handleRunAlgorithm}
+                      selectedAlgorithm={selectedAlgorithm}
+                      onAlgorithmSelect={setSelectedAlgorithm}
+                    />
+                  </aside>
                 </div>
               </div>
+
+              {/* Full-Width Algorithm Reference Documentation */}
+              <AlgorithmReference />
             </motion.div>
           ) : (
             <motion.div
               key="algorithms"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
             >
               <AlgorithmVisualizer />
             </motion.div>
