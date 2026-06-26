@@ -401,6 +401,7 @@ function AlgorithmVisualizer() {
   const [customArrayInput, setCustomArrayInput] = useState('');
   const [inputError, setInputError] = useState('');
   const [buckets, setBuckets] = useState([]);
+  const [copiedCode, setCopiedCode] = useState(false);
   
   const playIntervalRef = useRef(null);
 
@@ -954,36 +955,38 @@ function AlgorithmVisualizer() {
   };
 
   const algoInfo = ALGORITHM_INFO[selectedAlgorithm];
+  const maxBarValue = displayArray.length > 0 ? Math.max(...displayArray, 1) : 1;
+
+  const handleCopyCode = () => {
+    if (!navigator?.clipboard) return;
+    navigator.clipboard.writeText(algoInfo.pseudocode);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 1500);
+  };
 
   return (
-    <div className="space-y-2">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold text-neutral-800 tracking-tight">Algorithm Visualizer</h2>
-          <p className="text-neutral-400 mt-1 text-sm">Step-by-step algorithm visualization</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-12 gap-2">
-        {/* Left Panel - Algorithm Selector */}
-        <div className="col-span-3 space-y-2">
-          {/* Category Tabs */}
-          <div className="card p-3">
-            <div className="flex p-1 bg-neutral-100 rounded-xl mb-2">
+    <div className="space-y-4">
+      {/* Studio Workspace Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        {/* Left Config Rail */}
+        <aside className="lg:col-span-3 card overflow-hidden divide-y divide-neutral-200/80">
+          {/* Category + Algorithm Selector */}
+          <div className="p-3.5 space-y-3">
+            <div className="grid grid-cols-2 gap-1 p-0.5 bg-neutral-100 rounded-lg border border-neutral-200/60">
               {['sorting', 'searching'].map((cat) => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => {
                     setCategory(cat);
                     setSelectedAlgorithm(ALGORITHMS[cat][0].id);
                     setSteps([]);
                     setCurrentStep(0);
                   }}
-                  className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`py-1.5 px-2.5 rounded-md text-xs font-medium transition-colors ${
                     category === cat
                       ? 'bg-white text-neutral-900 shadow-sm'
-                      : 'text-neutral-500 hover:text-neutral-700'
+                      : 'text-neutral-500 hover:text-neutral-800'
                   }`}
                 >
                   {cat.charAt(0).toUpperCase() + cat.slice(1)}
@@ -992,406 +995,446 @@ function AlgorithmVisualizer() {
             </div>
 
             <div className="space-y-1">
-              {ALGORITHMS[category].map((algo) => (
-                <motion.button
-                  key={algo.id}
-                  whileHover={{ scale: 1.005 }}
-                  whileTap={{ scale: 0.995 }}
-                  onClick={() => {
-                    setSelectedAlgorithm(algo.id);
-                    setSteps([]);
-                    setCurrentStep(0);
-                  }}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl text-sm transition-all duration-150 ${
-                    selectedAlgorithm === algo.id
-                      ? 'bg-neutral-900 text-white shadow-sm'
-                      : 'hover:bg-neutral-50 text-neutral-600'
-                  }`}
-                >
-                  {algo.name}
-                </motion.button>
-              ))}
+              <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-1.5">
+                {category === 'sorting' ? 'Sorting Algorithms' : 'Searching Algorithms'}
+              </div>
+              {ALGORITHMS[category].map((algo) => {
+                const isSelected = selectedAlgorithm === algo.id;
+                const info = ALGORITHM_INFO[algo.id];
+                return (
+                  <button
+                    key={algo.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedAlgorithm(algo.id);
+                      setSteps([]);
+                      setCurrentStep(0);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                      isSelected
+                        ? 'bg-neutral-900 text-white font-medium'
+                        : 'text-neutral-700 hover:bg-neutral-100'
+                    }`}
+                  >
+                    <span className="truncate">{algo.name}</span>
+                    <span
+                      className={`text-[11px] font-mono shrink-0 ${
+                        isSelected ? 'text-neutral-300' : 'text-neutral-400'
+                      }`}
+                    >
+                      {info.timeComplexity.average}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Array Controls */}
-          <div className="card p-3">
-            <h3 className="text-sm font-semibold text-neutral-800 tracking-tight mb-2">Array Settings</h3>
-            
-            <div className="space-y-2">
+          {/* Array & Playback Parameters */}
+          <div className="p-3.5 space-y-3.5">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+              Dataset & Speed
+            </div>
+
+            <div className="space-y-2.5">
               <div>
-                <label className="flex items-center justify-between text-xs text-neutral-500 mb-2">
-                  <span>Size</span>
-                  <span className="font-mono text-neutral-700 bg-neutral-100 px-2 py-0.5 rounded">{arraySize}</span>
-                </label>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-neutral-600">Array Size</span>
+                  <span className="font-mono tabular-nums text-neutral-900 bg-neutral-100 border border-neutral-200/70 px-1.5 py-0.5 rounded text-[11px]">
+                    {arraySize}
+                  </span>
+                </div>
                 <input
                   type="range"
                   min="5"
                   max="30"
                   value={arraySize}
-                  onChange={(e) => setArraySize(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-neutral-200 rounded-lg appearance-none cursor-pointer accent-neutral-900"
+                  onChange={(e) => setArraySize(parseInt(e.target.value, 10))}
+                  aria-label="Array size"
+                  className="w-full h-1.5 bg-neutral-200 rounded-full appearance-none cursor-pointer accent-neutral-900"
                 />
               </div>
 
               <div>
-                <label className="flex items-center justify-between text-xs text-neutral-500 mb-2">
-                  <span>Speed</span>
-                  <span className="font-mono text-neutral-700 bg-neutral-100 px-2 py-0.5 rounded">{speed}ms</span>
-                </label>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-neutral-600">Step Delay</span>
+                  <span className="font-mono tabular-nums text-neutral-900 bg-neutral-100 border border-neutral-200/70 px-1.5 py-0.5 rounded text-[11px]">
+                    {speed} ms
+                  </span>
+                </div>
                 <input
                   type="range"
                   min="50"
                   max="1000"
                   step="50"
                   value={speed}
-                  onChange={(e) => setSpeed(parseInt(e.target.value))}
-                  className="w-full h-1 bg-neutral-200 rounded-full appearance-none cursor-pointer accent-neutral-900"
+                  onChange={(e) => setSpeed(parseInt(e.target.value, 10))}
+                  aria-label="Step delay in milliseconds"
+                  className="w-full h-1.5 bg-neutral-200 rounded-full appearance-none cursor-pointer accent-neutral-900"
                 />
               </div>
+            </div>
 
-              {/* Custom Array Input */}
-              <div className="space-y-1">
-                <label className="block text-xs text-neutral-500">
-                  Custom Array
-                </label>
-                <div className="flex gap-2">
+            {/* Custom Array Input */}
+            <div className="space-y-1.5 pt-1">
+              <label className="block text-xs text-neutral-600">Custom Array</label>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={customArrayInput}
+                  onChange={(e) => setCustomArrayInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleCustomArrayInput()}
+                  placeholder="e.g., 5, 2, 8, 1, 9"
+                  className="input flex-1 text-xs font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={handleCustomArrayInput}
+                  className="btn btn-primary px-3 py-1.5 text-xs shrink-0"
+                >
+                  Set
+                </button>
+              </div>
+              <p className="text-[11px] text-neutral-400">Comma or space separated (2–30 items)</p>
+              {inputError && <p className="text-[11px] text-[#ff3b30]">{inputError}</p>}
+            </div>
+
+            {/* Search Target (only in searching mode) */}
+            {category === 'searching' && (
+              <div className="space-y-1.5 pt-2.5 border-t border-neutral-100">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-neutral-600">Search Target</span>
+                  <span className="font-mono tabular-nums text-[#0071e3] bg-[#0071e3]/10 px-2 py-0.5 rounded text-[11px] font-medium">
+                    {searchTarget}
+                  </span>
+                </div>
+                <div className="flex gap-1.5">
                   <input
-                    type="text"
-                    value={customArrayInput}
-                    onChange={(e) => setCustomArrayInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleCustomArrayInput()}
-                    placeholder="e.g., 5, 2, 8, 1, 9"
-                    className="flex-1 px-3 py-2 text-sm border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-300 transition-all duration-150 hover:border-neutral-300"
+                    type="number"
+                    value={manualTarget}
+                    onChange={(e) => setManualTarget(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleManualTargetSet()}
+                    placeholder="Enter target"
+                    className="input flex-1 text-xs font-mono"
                   />
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handleCustomArrayInput}
-                    className="px-4 py-2 text-sm bg-neutral-900 text-white rounded-xl hover:bg-neutral-800 transition-colors duration-150 shadow-sm"
+                  <button
+                    type="button"
+                    onClick={handleManualTargetSet}
+                    className="btn btn-primary px-3 py-1.5 text-xs shrink-0"
                   >
                     Set
-                  </motion.button>
-                </div>
-                <p className="text-[11px] text-neutral-400">
-                  Comma or space separated
-                </p>
-                {inputError && (
-                  <p className="text-[11px] text-[#ff3b30]">{inputError}</p>
-                )}
-              </div>
-
-              {category === 'searching' && (
-                <div className="space-y-1 pt-2 border-t border-neutral-100">
-                  <label className="flex items-center justify-between text-xs text-neutral-500">
-                    <span>Search Target</span>
-                    <span className="font-mono text-neutral-800 bg-[#007aff]/10 text-[#007aff] px-2 py-0.5 rounded">{searchTarget}</span>
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="number"
-                      value={manualTarget}
-                      onChange={(e) => setManualTarget(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleManualTargetSet()}
-                      placeholder="Enter target"
-                      className="flex-1 px-3 py-2 text-sm border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-300 transition-all duration-150 hover:border-neutral-300"
-                    />
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={handleManualTargetSet}
-                      className="px-4 py-2 text-sm bg-neutral-900 text-white rounded-xl hover:bg-neutral-800 transition-colors duration-150 shadow-sm"
-                    >
-                      Set
-                    </motion.button>
-                  </div>
-                  <p className="text-[11px] text-neutral-400">
-                    <span className="text-[#34c759]">●</span> Found · <span className="text-[#ff9f0a]">●</span> Closest
-                  </p>
-                </div>
-              )}
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={generateArray}
-                className="btn btn-secondary w-full"
-              >
-                Generate Random Array
-              </motion.button>
-            </div>
-          </div>
-        </div>
-
-        {/* Center - Visualization */}
-        <div className="col-span-9 space-y-4">
-          {/* Visualization Canvas */}
-          <div className="card min-h-[350px] relative p-3">
-            <div className="flex items-end justify-center h-64 gap-1 px-2">
-              {displayArray.map((value, index) => (
-                <motion.div
-                  key={index}
-                  layout
-                  className={`${getBarColor(index)} rounded-t transition-colors duration-200`}
-                  style={{
-                    height: `${(value / Math.max(...displayArray)) * 100}%`,
-                    width: `${Math.max(100 / displayArray.length - 1, 8)}%`,
-                    minWidth: '8px',
-                  }}
-                >
-                  {displayArray.length <= 20 && (
-                    <div className="text-xs text-center text-neutral-700 -mt-5 font-mono">
-                      {value}
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Bucket visualization for bucket sort */}
-            {buckets.length > 0 && (
-              <div className="mt-6 pt-4 border-t border-neutral-100">
-                <div className="text-xs text-neutral-400 uppercase tracking-wide mb-2">Buckets:</div>
-                <div className="flex gap-2 flex-wrap">
-                  {buckets.map((bucket, idx) => (
-                    <div key={idx} className="bg-[#5ac8fa]/10 border border-[#5ac8fa]/20 rounded-xl p-2.5 min-w-[60px]">
-                      <div className="text-[10px] text-[#007aff] uppercase mb-1">B{idx}</div>
-                      <div className="text-xs font-mono text-neutral-600">{bucket.join(', ') || '—'}</div>
-                    </div>
-                  ))}
+                  </button>
                 </div>
               </div>
             )}
 
-            {/* Step description */}
-            <div className="absolute bottom-2 left-2 right-2">
-              <div className="bg-white/80 backdrop-blur-sm border border-neutral-100 rounded-xl px-3 py-2 text-sm text-neutral-600 shadow-sm">
-                {currentStepData?.description || 'Click Play or Step to start visualization'}
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={generateArray}
+              className="btn btn-secondary w-full text-xs"
+            >
+              Generate Random Array
+            </button>
           </div>
+        </aside>
 
-          {/* Controls */}
-          <div className="card p-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleStepBackward}
-                  disabled={currentStep === 0}
-                  className="p-2.5 rounded-xl bg-neutral-50 hover:bg-neutral-100 disabled:opacity-40 transition-all duration-150 border border-neutral-100"
-                >
-                  <svg className="w-4 h-4 text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
-                </motion.button>
-
-                {isPlaying ? (
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handlePause}
-                    className="w-11 h-11 rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 shadow-sm flex items-center justify-center transition-all duration-150"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 9v6m4-6v6" />
-                    </svg>
-                  </motion.button>
-                ) : (
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handlePlay}
-                    className="w-11 h-11 rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 shadow-sm flex items-center justify-center transition-all duration-150"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    </svg>
-                  </motion.button>
-                )}
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleStepForward}
-                  disabled={currentStep >= steps.length - 1}
-                  className="p-2.5 rounded-xl bg-neutral-50 hover:bg-neutral-100 disabled:opacity-40 transition-all duration-150 border border-neutral-100"
-                >
-                  <svg className="w-4 h-4 text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </motion.button>
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleReset}
-                  className="p-2.5 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-all duration-150 border border-neutral-100"
-                >
-                  <svg className="w-4 h-4 text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                </motion.button>
+        {/* Right Stage & Documentation */}
+        <div className="lg:col-span-9 space-y-3">
+          {/* Visualization Stage + Docked Transport Bar */}
+          <div className="card overflow-hidden divide-y divide-neutral-200/80">
+            {/* Stage Header */}
+            <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-neutral-50/50">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-sm font-semibold text-neutral-900">{algoInfo.name}</h2>
+                <span className="text-xs text-neutral-400">·</span>
+                <span className="text-xs font-mono tabular-nums text-neutral-500">
+                  {displayArray.length} elements
+                </span>
               </div>
 
-              <div className="text-sm text-neutral-400 font-mono">
-                <span className="text-neutral-600">{currentStep + 1}</span> / {steps.length || 1}
-              </div>
-
-              {/* Color Legend */}
-              <div className="flex items-center gap-2 text-[11px] bg-neutral-50 rounded-xl px-2 py-1">
+              {/* Semantic Legend */}
+              <div className="flex items-center gap-3 text-[11px] text-neutral-600">
                 {category === 'sorting' ? (
                   <>
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-2.5 h-2.5 rounded ${COLORS.comparing}`}></div>
-                      <span className="text-neutral-500">Compare</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-2.5 h-2.5 rounded ${COLORS.swapping}`}></div>
-                      <span className="text-neutral-500">Swap</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-2.5 h-2.5 rounded ${COLORS.sorted}`}></div>
-                      <span className="text-neutral-500">Sorted</span>
-                    </div>
+                    <span className="flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-sm ${COLORS.comparing}`} />
+                      Compare
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-sm ${COLORS.swapping}`} />
+                      Swap
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-sm ${COLORS.sorted}`} />
+                      Sorted
+                    </span>
                   </>
                 ) : (
                   <>
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-2.5 h-2.5 rounded ${COLORS.active}`}></div>
-                      <span className="text-neutral-500">Checking</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-2.5 h-2.5 rounded ${COLORS.found}`}></div>
-                      <span className="text-neutral-500">Found</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-2.5 h-2.5 rounded ${COLORS.closest}`}></div>
-                      <span className="text-neutral-500">Closest</span>
-                    </div>
+                    <span className="flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-sm ${COLORS.active}`} />
+                      Checking
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-sm ${COLORS.found}`} />
+                      Found
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-sm ${COLORS.closest}`} />
+                      Closest
+                    </span>
                   </>
                 )}
               </div>
             </div>
+
+            {/* Array Bar Stage */}
+            <div className="p-5 sm:p-6 bg-white">
+              <div className="flex items-end justify-center h-64 gap-1.5 pt-6">
+                {displayArray.map((value, index) => (
+                  <motion.div
+                    key={index}
+                    layout
+                    transition={{ duration: 0.15 }}
+                    className={`${getBarColor(index)} rounded-t-[3px] transition-colors duration-150 relative`}
+                    style={{
+                      height: `${Math.max((value / maxBarValue) * 100, 3)}%`,
+                      width: `${Math.max(100 / Math.max(displayArray.length, 1) - 1, 6)}%`,
+                      minWidth: '8px',
+                    }}
+                  >
+                    {displayArray.length <= 20 && (
+                      <div className="text-[11px] text-center text-neutral-700 -mt-5 font-mono tabular-nums">
+                        {value}
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Bucket Visualization for Bucket Sort */}
+              {buckets.length > 0 && (
+                <div className="mt-5 pt-4 border-t border-neutral-100">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-2">
+                    Auxiliary Buckets
+                  </div>
+                  <div className="flex gap-2 flex-wrap">
+                    {buckets.map((bucket, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-neutral-50 border border-neutral-200/80 rounded-lg px-2.5 py-1.5 min-w-[64px]"
+                      >
+                        <div className="text-[10px] font-mono text-[#0071e3] mb-0.5">B{idx}</div>
+                        <div className="text-xs font-mono tabular-nums text-neutral-700">
+                          {bucket.join(', ') || '—'}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Docked Step Trace Narration */}
+            <div className="px-4 py-2.5 bg-neutral-50/60">
+              <p className="text-[13px] text-neutral-700">
+                {currentStepData?.description || 'Press Play or Step Forward to start execution.'}
+              </p>
+            </div>
+
+            {/* Transport Controls Bar */}
+            <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="Reset"
+                  aria-label="Reset"
+                  className="w-8 h-8 rounded-lg bg-neutral-100 border border-neutral-200/60 hover:bg-neutral-200/70 text-neutral-700 flex items-center justify-center transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleStepBackward}
+                  disabled={currentStep === 0}
+                  title="Step Back"
+                  aria-label="Step Back"
+                  className="w-8 h-8 rounded-lg bg-neutral-100 border border-neutral-200/60 hover:bg-neutral-200/70 disabled:opacity-40 disabled:cursor-not-allowed text-neutral-700 flex items-center justify-center transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={isPlaying ? handlePause : handlePlay}
+                  className="h-8 px-3.5 rounded-lg bg-neutral-900 text-white hover:bg-neutral-800 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors"
+                >
+                  {isPlaying ? (
+                    <>
+                      <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+                      </svg>
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                      <span>Play</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleStepForward}
+                  disabled={steps.length > 0 && currentStep >= steps.length - 1}
+                  title="Step Forward"
+                  aria-label="Step Forward"
+                  className="w-8 h-8 rounded-lg bg-neutral-100 border border-neutral-200/60 hover:bg-neutral-200/70 disabled:opacity-40 disabled:cursor-not-allowed text-neutral-700 flex items-center justify-center transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="text-xs font-mono tabular-nums text-neutral-500">
+                Step <span className="text-neutral-900 font-medium">{steps.length > 0 ? currentStep + 1 : 0}</span> / {steps.length}
+              </div>
+            </div>
           </div>
 
-          {/* Learning Section - Now directly below controls */}
-          <div className="card p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-neutral-900 flex items-center justify-center shadow-sm">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-              </div>
+          {/* Editorial Algorithm Reference */}
+          <div className="card overflow-hidden">
+            {/* Spec Header + 4-Column Complexity Strip */}
+            <div className="p-4 sm:p-5 border-b border-neutral-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-semibold text-neutral-800 tracking-tight">{algoInfo.name}</h2>
-                <p className="text-neutral-400 text-sm">Learn how this algorithm works</p>
+                <h3 className="text-base font-semibold text-neutral-900">{algoInfo.name}</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">{algoInfo.description}</p>
+              </div>
+
+              <div className="grid grid-cols-4 border border-neutral-200/80 rounded-lg overflow-hidden divide-x divide-neutral-200/80 bg-neutral-50/70 shrink-0">
+                <div className="px-3 py-1.5 text-center">
+                  <div className="text-[10px] uppercase tracking-wider text-neutral-400">Best</div>
+                  <div className="font-mono text-xs text-[#248a3d] font-medium mt-0.5">
+                    {algoInfo.timeComplexity.best}
+                  </div>
+                </div>
+                <div className="px-3 py-1.5 text-center">
+                  <div className="text-[10px] uppercase tracking-wider text-neutral-400">Avg</div>
+                  <div className="font-mono text-xs text-[#c97a00] font-medium mt-0.5">
+                    {algoInfo.timeComplexity.average}
+                  </div>
+                </div>
+                <div className="px-3 py-1.5 text-center">
+                  <div className="text-[10px] uppercase tracking-wider text-neutral-400">Worst</div>
+                  <div className="font-mono text-xs text-[#d70015] font-medium mt-0.5">
+                    {algoInfo.timeComplexity.worst}
+                  </div>
+                </div>
+                <div className="px-3 py-1.5 text-center">
+                  <div className="text-[10px] uppercase tracking-wider text-neutral-400">Space</div>
+                  <div className="font-mono text-xs text-neutral-800 font-medium mt-0.5">
+                    {algoInfo.spaceComplexity}
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-12 gap-2">
-              {/* Left Column - How It Works */}
-              <div className="col-span-7 space-y-2">
+            {/* Body */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-neutral-200/80">
+              {/* Left: Explanation, Properties, Trade-offs */}
+              <div className="xl:col-span-7 p-4 sm:p-5 space-y-5">
                 <div>
-                  <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">How It Works</h3>
-                  <div className="text-sm text-neutral-600 whitespace-pre-line leading-relaxed bg-neutral-50 rounded-xl p-3">
+                  <h4 className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-2">
+                    How It Works
+                  </h4>
+                  <div className="text-[13px] text-neutral-700 whitespace-pre-line leading-relaxed">
                     {algoInfo.howItWorks}
                   </div>
                 </div>
 
-                <div>
-                  <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">Pseudocode</h3>
-                  <pre className="text-sm font-mono bg-neutral-900 text-[#34c759] rounded-xl p-3 overflow-x-auto">
-                    {algoInfo.pseudocode}
-                  </pre>
-                </div>
-              </div>
-
-              {/* Right Column - Properties & Complexity */}
-              <div className="col-span-5 space-y-2">
-                {/* Complexity */}
-                <div>
-                  <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">Complexity Analysis</h3>
-                  <div className="bg-neutral-50 rounded-xl p-3 space-y-2">
-                    <div>
-                      <div className="text-[11px] text-neutral-400 uppercase tracking-wide mb-2">Time Complexity</div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="text-center p-2.5 bg-white rounded-xl border border-neutral-100">
-                          <div className="text-[10px] text-neutral-400 uppercase tracking-wide">Best</div>
-                          <div className="font-mono text-sm text-[#34c759]">{algoInfo.timeComplexity.best}</div>
-                        </div>
-                        <div className="text-center p-2.5 bg-white rounded-xl border border-neutral-100">
-                          <div className="text-[10px] text-neutral-400 uppercase tracking-wide">Avg</div>
-                          <div className="font-mono text-sm text-[#ff9f0a]">{algoInfo.timeComplexity.average}</div>
-                        </div>
-                        <div className="text-center p-2.5 bg-white rounded-xl border border-neutral-100">
-                          <div className="text-[10px] text-neutral-400 uppercase tracking-wide">Worst</div>
-                          <div className="font-mono text-sm text-[#ff3b30]">{algoInfo.timeComplexity.worst}</div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex justify-between items-center pt-2 border-t border-neutral-200">
-                      <span className="text-sm text-neutral-500">Space Complexity</span>
-                      <span className="font-mono text-sm text-neutral-800">{algoInfo.spaceComplexity}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Properties */}
-                <div>
-                  <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">Properties</h3>
-                  <div className="bg-neutral-50 rounded-xl p-3 space-y-1">
-                    {algoInfo.stable !== null && (
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-neutral-500">Stable</span>
-                        <span className={`text-sm font-medium ${algoInfo.stable ? 'text-[#34c759]' : 'text-neutral-400'}`}>
-                          {algoInfo.stable ? '✓ Yes' : '✗ No'}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-neutral-500">In-place</span>
-                      <span className={`text-sm font-medium ${algoInfo.inPlace ? 'text-[#34c759]' : 'text-neutral-400'}`}>
-                        {algoInfo.inPlace ? '✓ Yes' : '✗ No'}
+                {/* Inline Properties + When to Use */}
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-neutral-100 text-xs">
+                  {algoInfo.stable !== null && (
+                    <span className="px-2.5 py-1 rounded-md bg-neutral-100 border border-neutral-200/70 text-neutral-700">
+                      Stable:{' '}
+                      <span className={algoInfo.stable ? 'text-[#248a3d] font-medium' : 'text-neutral-500'}>
+                        {algoInfo.stable ? 'Yes' : 'No'}
                       </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* When to Use */}
-                <div>
-                  <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3">When to Use</h3>
-                  <div className="bg-[#007aff]/5 border border-[#007aff]/10 rounded-xl p-3">
-                    <p className="text-sm text-[#007aff]">{algoInfo.whenToUse}</p>
-                  </div>
+                    </span>
+                  )}
+                  <span className="px-2.5 py-1 rounded-md bg-neutral-100 border border-neutral-200/70 text-neutral-700">
+                    In-place:{' '}
+                    <span className={algoInfo.inPlace ? 'text-[#248a3d] font-medium' : 'text-neutral-500'}>
+                      {algoInfo.inPlace ? 'Yes' : 'No'}
+                    </span>
+                  </span>
+                  <span className="text-neutral-500 pl-1">
+                    <strong className="font-medium text-neutral-700">Best for:</strong> {algoInfo.whenToUse}
+                  </span>
                 </div>
 
                 {/* Advantages & Disadvantages */}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-neutral-100">
                   <div>
-                    <h3 className="text-xs font-semibold text-[#34c759] uppercase tracking-wide mb-2">Advantages</h3>
-                    <ul className="space-y-1">
+                    <h4 className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-2">
+                      Advantages
+                    </h4>
+                    <ul className="space-y-1.5 text-xs text-neutral-600">
                       {algoInfo.advantages.map((adv, i) => (
-                        <li key={i} className="text-[11px] text-neutral-500 flex items-start gap-1.5">
-                          <span className="text-[#34c759] mt-0.5">✓</span>
-                          {adv}
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#34c759] mt-1.5 shrink-0" />
+                          <span>{adv}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <h3 className="text-xs font-semibold text-[#ff3b30] uppercase tracking-wide mb-2">Disadvantages</h3>
-                    <ul className="space-y-1">
+                    <h4 className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 mb-2">
+                      Trade-offs
+                    </h4>
+                    <ul className="space-y-1.5 text-xs text-neutral-600">
                       {algoInfo.disadvantages.map((dis, i) => (
-                        <li key={i} className="text-[11px] text-neutral-500 flex items-start gap-1.5">
-                          <span className="text-[#ff3b30] mt-0.5">✗</span>
-                          {dis}
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#ff3b30] mt-1.5 shrink-0" />
+                          <span>{dis}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
+              </div>
+
+              {/* Right: Pseudocode */}
+              <div className="xl:col-span-5 p-4 sm:p-5 flex flex-col bg-neutral-50/40">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+                    Pseudocode
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={handleCopyCode}
+                    className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 transition-colors"
+                  >
+                    {copiedCode ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <pre className="flex-1 text-xs font-mono bg-[#18181b] text-neutral-200 rounded-lg p-4 overflow-x-auto leading-relaxed border border-neutral-800">
+                  {algoInfo.pseudocode}
+                </pre>
               </div>
             </div>
           </div>
